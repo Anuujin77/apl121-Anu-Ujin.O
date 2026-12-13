@@ -1,0 +1,219 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="3.0">
+<attributes>
+<attribute name="name" value="Агаарын чанарын сан"/>
+<attribute name="authors" value=""/>
+<attribute name="about" value="APL121 Бие даалт 2"/>
+</attributes>
+<function name="Main" type="None" variable="">
+<parameters/>
+<body>
+<comment text="Үндсэн цэс: 0 сонгох хүртэл давтана"/>
+<declare name="district" type="String" array="True" size="50"/>
+<declare name="month" type="Integer" array="True" size="50"/>
+<declare name="pm" type="Real" array="True" size="50"/>
+<declare name="n, choice, i, m, found, count" type="Integer" array="False" size=""/>
+<declare name="x" type="Real" array="False" size=""/>
+<declare name="name" type="String" array="False" size=""/>
+<assign variable="n" expression="0"/>
+<do expression="choice != 0">
+<output expression="&quot;1.Нэмэх 2.Жагсаалт 3.Хайх 4.Эрэмбэлэх 5.Сарын тайлан 0.Гарах&quot;" newline="True"/>
+<input variable="choice"/>
+<if expression="choice == 1">
+<then>
+<if expression="n &lt; 50">
+<then>
+<output expression="&quot;Дүүрэг:&quot;" newline="True"/>
+<input variable="district[n]"/>
+<output expression="&quot;Сар (1-12):&quot;" newline="True"/>
+<input variable="m"/>
+<while expression="m &lt; 1 || m &gt; 12">
+<output expression="&quot;Буруу утга! 1-12&quot;" newline="True"/>
+<input variable="m"/>
+</while>
+<assign variable="month[n]" expression="m"/>
+<output expression="&quot;PM2.5 (0-1000):&quot;" newline="True"/>
+<input variable="x"/>
+<while expression="x &lt; 0 || x &gt; 1000">
+<output expression="&quot;Буруу утга! 0-1000&quot;" newline="True"/>
+<input variable="x"/>
+</while>
+<assign variable="pm[n]" expression="x"/>
+<assign variable="n" expression="n + 1"/>
+</then>
+<else>
+<output expression="&quot;Сан дүүрсэн.&quot;" newline="True"/>
+</else>
+</if>
+</then>
+<else>
+<if expression="choice == 2">
+<then>
+<if expression="n == 0">
+<then>
+<output expression="&quot;Бичлэг алга.&quot;" newline="True"/>
+</then>
+<else>
+<for variable="i" start="0" end="n - 1" direction="inc" step="1">
+<output expression="district[i] &amp; &quot; | &quot; &amp; month[i] &amp; &quot; сар | &quot; &amp; pm[i]" newline="True"/>
+</for>
+</else>
+</if>
+</then>
+<else>
+<if expression="choice == 3">
+<then>
+<output expression="&quot;Хайх дүүрэг:&quot;" newline="True"/>
+<input variable="name"/>
+<assign variable="found" expression="0"/>
+<if expression="n &gt; 0">
+<then>
+<for variable="i" start="0" end="n - 1" direction="inc" step="1">
+<if expression="district[i] == name">
+<then>
+<output expression="district[i] &amp; &quot; | &quot; &amp; month[i] &amp; &quot; сар | &quot; &amp; pm[i]" newline="True"/>
+<assign variable="found" expression="1"/>
+</then>
+<else/>
+</if>
+</for>
+</then>
+<else/>
+</if>
+<if expression="found == 0">
+<then>
+<output expression="&quot;Олдсонгүй.&quot;" newline="True"/>
+</then>
+<else/>
+</if>
+</then>
+<else>
+<if expression="choice == 4">
+<then>
+<if expression="n &gt; 1">
+<then>
+<call expression="SortByPm(district, month, pm, n)"/>
+</then>
+<else/>
+</if>
+<if expression="n == 0">
+<then>
+<output expression="&quot;Бичлэг алга.&quot;" newline="True"/>
+</then>
+<else>
+<for variable="i" start="0" end="n - 1" direction="inc" step="1">
+<output expression="district[i] &amp; &quot; | &quot; &amp; month[i] &amp; &quot; сар | &quot; &amp; pm[i]" newline="True"/>
+</for>
+</else>
+</if>
+</then>
+<else>
+<if expression="choice == 5">
+<then>
+<output expression="&quot;Сар (1-12):&quot;" newline="True"/>
+<input variable="m"/>
+<while expression="m &lt; 1 || m &gt; 12">
+<output expression="&quot;Буруу утга! 1-12&quot;" newline="True"/>
+<input variable="m"/>
+</while>
+<assign variable="count" expression="0"/>
+<if expression="n &gt; 0">
+<then>
+<for variable="i" start="0" end="n - 1" direction="inc" step="1">
+<if expression="month[i] == m">
+<then>
+<assign variable="count" expression="count + 1"/>
+</then>
+<else/>
+</if>
+</for>
+</then>
+<else/>
+</if>
+<if expression="count == 0">
+<then>
+<output expression="&quot;Энэ сард бичлэг алга.&quot;" newline="True"/>
+</then>
+<else>
+<output expression="&quot;Дундаж: &quot; &amp; SumMonth(pm, month, n, m) / count" newline="True"/>
+</else>
+</if>
+</then>
+<else>
+<if expression="choice != 0">
+<then>
+<output expression="&quot;Буруу сонголт!&quot;" newline="True"/>
+</then>
+<else/>
+</if>
+</else>
+</if>
+</else>
+</if>
+</else>
+</if>
+</else>
+</if>
+</else>
+</if>
+</do>
+</body>
+</function>
+<function name="SortByPm" type="None" variable="">
+<parameters>
+<parameter name="district" type="String" array="True"/>
+<parameter name="month" type="Integer" array="True"/>
+<parameter name="pm" type="Real" array="True"/>
+<parameter name="n" type="Integer" array="False"/>
+</parameters>
+<body>
+<comment text="Bubble sort: PM2.5 ихээс бага"/>
+<declare name="i, j, tm" type="Integer" array="False" size=""/>
+<declare name="tp" type="Real" array="False" size=""/>
+<declare name="td" type="String" array="False" size=""/>
+<for variable="i" start="0" end="n - 2" direction="inc" step="1">
+<for variable="j" start="0" end="n - 2 - i" direction="inc" step="1">
+<if expression="pm[j] &lt; pm[j + 1]">
+<then>
+<assign variable="tp" expression="pm[j]"/>
+<assign variable="pm[j]" expression="pm[j + 1]"/>
+<assign variable="pm[j + 1]" expression="tp"/>
+<assign variable="td" expression="district[j]"/>
+<assign variable="district[j]" expression="district[j + 1]"/>
+<assign variable="district[j + 1]" expression="td"/>
+<assign variable="tm" expression="month[j]"/>
+<assign variable="month[j]" expression="month[j + 1]"/>
+<assign variable="month[j + 1]" expression="tm"/>
+</then>
+<else/>
+</if>
+</for>
+</for>
+</body>
+</function>
+<function name="SumMonth" type="Real" variable="s">
+<parameters>
+<parameter name="pm" type="Real" array="True"/>
+<parameter name="month" type="Integer" array="True"/>
+<parameter name="k" type="Integer" array="False"/>
+<parameter name="m" type="Integer" array="False"/>
+</parameters>
+<body>
+<comment text="Рекурс: эхний k бичлэгээс m сарын PM2.5-ыг нэмнэ"/>
+<declare name="s" type="Real" array="False" size=""/>
+<assign variable="s" expression="0"/>
+<if expression="k &gt; 0">
+<then>
+<assign variable="s" expression="SumMonth(pm, month, k - 1, m)"/>
+<if expression="month[k - 1] == m">
+<then>
+<assign variable="s" expression="s + pm[k - 1]"/>
+</then>
+<else/>
+</if>
+</then>
+<else/>
+</if>
+</body>
+</function>
+</flowgorithm>
